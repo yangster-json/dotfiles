@@ -1,0 +1,10 @@
+{{- if eq .chezmoi.os "windows" -}}
+# Plannotator opens plan reviews through PLANNOTATOR_BROWSER. On Windows, point it at
+# the .cmd shim (Plannotator runs it via `cmd /c start`), which shows the review in a
+# herdr pane. The POSIX side sets it in ~/.zshenv. Apps started afterwards see it.
+$target = Join-Path $env:USERPROFILE ".local\bin\plannotator-herdr.cmd"
+if ([Environment]::GetEnvironmentVariable("PLANNOTATOR_BROWSER", "User") -ne $target) {
+  [Environment]::SetEnvironmentVariable("PLANNOTATOR_BROWSER", $target, "User")
+  Write-Host "PLANNOTATOR_BROWSER set to $target (restart herdr-app to pick it up)"
+}
+{{ end -}}
