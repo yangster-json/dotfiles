@@ -39,7 +39,8 @@ theme, and keep any new layout, mod or change on Mocha.
     `PLANNOTATOR_BROWSER` is set to it in `~/.zshenv`.
   - Windows: `~/.local/bin/plannotator-herdr.ps1` with a `.cmd` shim (the
     shim is what `PLANNOTATOR_BROWSER` points to: Plannotator runs it via
-    `cmd /c start`).
+    `cmd /c start`). The user env var is set by
+    `.chezmoiscripts/run_onchange_windows-plannotator-browser.ps1.tmpl`.
   Keep both launchers in step when either changes.
 - `herdr-app` is a GUI-subsystem exe: from PowerShell, call it with
   `Start-Process -Wait -PassThru` to get its exit code; `$LASTEXITCODE` is
