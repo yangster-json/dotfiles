@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Splits Nav mod.json",
+  "description": "What Herdr reads from Splits Nav's mod.json, and the settings it takes.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "This file's schema, for editors."
+    },
+    "version": {
+      "type": "string",
+      "description": "The mod's version."
+    },
+    "title": {
+      "type": "string",
+      "description": "The mod's name, as Herdr shows it."
+    },
+    "place": {
+      "enum": [
+        "left",
+        "right",
+        "top",
+        "bottom",
+        "none"
+      ],
+      "description": "Where Herdr first docks the mod. \"none\": only where a layout or another mod puts it."
+    },
+    "size": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Its first size, in pixels."
+    },
+    "focusable": {
+      "type": "boolean",
+      "description": "Lets pane.go give a shown copy the keyboard."
+    },
+    "overlay": {
+      "type": "object",
+      "description": "How mod.open shows it.",
+      "properties": {
+        "kind": {
+          "enum": [
+            "dialog",
+            "popup",
+            "window"
+          ]
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "settings": {
+      "type": "object",
+      "description": "Your changes. A setting left out uses its default.",
+      "additionalProperties": false,
+      "properties": {
+        "navigation": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "wrap": {
+              "title": "Wrap at the edge",
+              "description": "Moving past the last pane (or nvim window) goes round to the far side. Off: nothing happens at the edge.",
+              "type": "boolean",
+              "default": true
+            }
+          }
+        },
+        "resize": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "percent": {
+              "title": "Resize step",
+              "description": "How far one resize key moves a herdr pane border, as a share of the two panes' combined size.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 50,
+              "x-step": 1,
+              "x-unit": "%",
+              "default": 3
+            }
+          }
+        },
+        "nvim": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "autoInstall": {
+              "title": "Link the nvim plugin",
+              "description": "On start, link the splits-nav plugin into your nvim config so nav keys can move between nvim windows.",
+              "type": "boolean",
+              "default": true
+            },
+            "warnUnreachable": {
+              "title": "Warn when nvim can't be reached",
+              "description": "Post a notice when the nvim plugin isn't answering and keys fall back to herdr panes.",
+              "type": "boolean",
+              "default": true
+            }
+          }
+        },
+        "layouts": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "autoPlant": {
+              "title": "Add to every layout",
+              "description": "On start, put a copy of this mod in each layout that lacks one, so the keys work in every layout.",
+              "type": "boolean",
+              "default": true
+            }
+          }
+        }
+      }
+    }
+  }
+}
