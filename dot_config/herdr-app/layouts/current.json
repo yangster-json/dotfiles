@@ -123,16 +123,6 @@
                       "content": {
                         "mod": "changes"
                       }
-                    },
-                    {
-                      "id": "slack",
-                      "type": "block",
-                      "content": {
-                        "mod": "slack",
-                        "props": {
-                          "panel": true
-                        }
-                      }
                     }
                   ],
                   "active": "files"
@@ -144,23 +134,23 @@
               "min": 280,
               "max": 900,
               "hidden": true
+            },
+            {
+              "id": "prs",
+              "type": "block",
+              "content": {
+                "mod": "pr-flow"
+              },
+              "size": {
+                "px": 340
+              },
+              "min": 280,
+              "max": 900,
+              "hidden": true
             }
           ],
           "padding": 0,
           "gap": 0
-        },
-        {
-          "id": "slack-bg",
-          "type": "block",
-          "content": {
-            "mod": "slack",
-            "props": {
-              "bg": true
-            }
-          },
-          "size": {
-            "px": 0
-          }
         },
         {
           "id": "status",

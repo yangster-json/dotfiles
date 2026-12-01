@@ -3,20 +3,19 @@
 
 import { div, image, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
+import { run, setAgentOrder } from "herdr";
 import {
   agents,
   terminals,
   panes,
   focused,
   spaces,
-  run,
   theme,
   shared,
   setShared,
-  setAgentOrder,
   window,
   layout,
-} from "herdr";
+} from "./host.js";
 import { findNode } from "./find-node.js";
 import { loadSettings } from "../settings.js";
 import { DEFAULT_SETTINGS } from "../defaults.js";
@@ -282,13 +281,36 @@ export class Agents {
   }
 
   // Live sub-agents of `addr`, depth first, each with the tree lines in front of it.
+  // One render asks for each agent's tree several times (hidden sub-agents, urgency,
+  // rows): an index of live children by parent, built once per readView, and the
+  // finished top-level trees are kept for that render.
   tree(all, addr, lead = []) {
-    const kids = all.filter((k) => k.parent === addr && k.state === "live");
+    if (all !== this.indexed) {
+      this.indexed = all;
+      this.kidsOf = new Map();
+      this.trees = new Map();
+      for (const k of all) {
+        if (!k.parent || k.state !== "live") continue;
+        const list = this.kidsOf.get(k.parent);
+        if (list) list.push(k);
+        else this.kidsOf.set(k.parent, [k]);
+      }
+    }
+    const top = lead.length === 0;
+    if (top && this.trees.has(addr)) return this.trees.get(addr);
+    const result = this.subtree(addr, lead, new Set([addr]));
+    if (top) this.trees.set(addr, result);
+    return result;
+  }
+
+  // `seen` stops a parent loop from recursing forever.
+  subtree(addr, lead, seen) {
+    const kids = (this.kidsOf.get(addr) ?? []).filter((k) => !seen.has(k.address));
     return kids.flatMap((k, i) => {
       const last = i === kids.length - 1;
       return [
         { t: k, lines: [...lead, last ? "└" : "├"] },
-        ...this.tree(all, k.address, [...lead, last ? "" : "│"]),
+        ...this.subtree(k.address, [...lead, last ? "" : "│"], new Set([...seen, k.address])),
       ];
     });
   }
@@ -726,6 +748,8 @@ export class Agents {
     const name = this.rowName(a, label);
     const prog = a.program?.name;
     const idle = a.status === "idle" && !a.focused;
+    // Running pi sub-agents, set by the herdr-app-subagents pi extension (from agents-mine).
+    const subagents = terminals().find((k) => k.address === a.address)?.labels?.["pi.subagents"];
     return h_flex()
       .flex_1()
       .min_w(0)
@@ -738,6 +762,9 @@ export class Agents {
           .truncate()
           .text_color(idle ? t.muted : t.foreground)
           .child(name),
+      )
+      .when(Boolean(subagents), (el) =>
+        el.child(div().flex_none().text_color(t.ansi4 ?? t.accent).child(`⏳${subagents}`)),
       )
       // The space, quietly after the name.
       .when(namesSpace && Boolean(a.space_name), (el) =>

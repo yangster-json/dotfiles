@@ -2,21 +2,8 @@
 // Repository facts follow each space's first terminal.
 import { div } from "gpui-kit";
 import { v_flex, h_flex, ScrollHandle } from "gpui-base";
-import {
-  spaces,
-  machines,
-  panes,
-  run,
-  openOverlay,
-  hc,
-  theme,
-  shared,
-  setShared,
-  watchFolder,
-  window,
-  layout,
-  checking,
-} from "herdr";
+import { run, openOverlay, hc, watchFolder, checking } from "herdr";
+import { spaces, machines, panes, theme, shared, setShared, window, layout } from "./host.js";
 import { PRStatusObserver, prPlaceKey, prAppearance } from "../git/pr-status.js";
 import { spaceFolder, checkoutKey, readCheckout } from "../git/checkouts.js";
 import { loadSettings, duration } from "../settings.js";

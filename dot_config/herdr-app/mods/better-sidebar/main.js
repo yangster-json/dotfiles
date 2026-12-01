@@ -7,6 +7,7 @@ import { Agents } from "./views/agents.js";
 import { Lists } from "./views/lists.js";
 import { Footer } from "./views/footer.js";
 import { PanelToggle } from "./views/panel-toggle.js";
+import { duringRender } from "./views/host.js";
 
 const PARTS = { lists: Lists, agents: Agents, footer: Footer, "panel-toggle": PanelToggle };
 
@@ -17,7 +18,8 @@ export default class BetterSidebar extends View {
     this.part.init(given, cx);
   }
 
+  // One snapshot of Herdr's live lists per render (see views/host.js).
   render(cx) {
-    return this.part.render(cx);
+    return duringRender(() => this.part.render(cx));
   }
 }

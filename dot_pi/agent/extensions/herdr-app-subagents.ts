@@ -1,6 +1,6 @@
 /**
  * Publish the active subagent count as an hc label for herdr-app.
- * The agents-mine mod shows it as ⏳N; the TUI keeps its own title-suffix.
+ * The better-sidebar mod shows it as ⏳N; the TUI keeps its own title-suffix.
  */
 
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";

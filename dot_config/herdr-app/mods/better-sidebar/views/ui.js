@@ -3,7 +3,7 @@
 // Herdr commands. Components return ordinary elements, so callers can chain.
 import { div, svg } from "gpui-kit";
 import { h_flex, v_flex, Popover } from "gpui-base";
-import { theme } from "herdr";
+import { theme } from "./host.js";
 
 // Plain px: Herdr scales a mod's sizes by zoom itself.
 export const TEXT = {

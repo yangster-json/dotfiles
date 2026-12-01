@@ -2,7 +2,8 @@
 // each space's tabs and agents under it, and Agents. With `combined: false` in the settings: the
 // two lists one above the other, as two blocks of this mod would draw them.
 import { v_flex, h_flex } from "gpui-base";
-import { focused, theme, setAgentOrder } from "herdr";
+import { setAgentOrder } from "herdr";
+import { focused, theme } from "./host.js";
 import { Spaces } from "./spaces.js";
 import { Agents } from "./agents.js";
 import { TEXT, Badge, Rail } from "./ui.js";
