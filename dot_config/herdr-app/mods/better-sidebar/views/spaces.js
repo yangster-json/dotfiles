@@ -825,18 +825,6 @@ export class Spaces {
     return div().flex_1().min_w(0);
   }
 
-  // Local: the space's place in Herdr's order, the n in ctrl-g ctrl-n (space.select n).
-  spaceNumber(w, t) {
-    const n = spaces().findIndex((s) => s.id === w.id) + 1;
-    return div()
-      .flex_none()
-      .w(10)
-      .text_right()
-      .text_size(TEXT.caption)
-      .text_color(w.active ? t.muted : t.dim)
-      .child(n >= 1 && n <= 9 ? String(n) : "");
-  }
-
   // At the right: the checkout's pull request, and ahead/behind on the selected space.
   gitTail(g, active, t, w) {
     const pr = w ? this.prBadge(w, t) : null;
@@ -1049,8 +1037,7 @@ export class Spaces {
           .child(w.name),
       )
       .child(this.branchName(g, w.name, t))
-      .child(this.gitTail(g, w.active, t, w))
-      .child(this.spaceNumber(w, t));
+      .child(this.gitTail(g, w.active, t, w));
   }
 
   avatar(w, t) {
