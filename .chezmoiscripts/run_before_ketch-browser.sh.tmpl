@@ -1,0 +1,8 @@
+{{ if eq .chezmoi.os "linux" -}}
+#!/bin/bash
+# install headless chromium for ketch; config template picks the path up
+set -eu
+command -v ketch >/dev/null || exit 0
+compgen -G "$HOME/.cache/ketch/browser/chromium-*/chrome" >/dev/null && exit 0
+ketch browser install
+{{ end -}}
