@@ -44,6 +44,8 @@ const clean = (s) =>
   (s ?? "")
     .replace(/^[^\p{L}\p{N}\p{Ps}\p{Pi}]+/u, "")
     .replace(/^\[ [!.] \] /, "")
+    // pi titles itself "π - <session> - <folder>"; the icon already says it's pi.
+    .replace(/^(?:π|pi)\s+-\s+/u, "")
     .trim();
 
 function lead(tab, all) {
