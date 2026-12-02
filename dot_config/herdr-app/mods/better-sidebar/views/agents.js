@@ -44,8 +44,12 @@ const clean = (s) =>
   (s ?? "")
     .replace(/^[^\p{L}\p{N}\p{Ps}\p{Pi}]+/u, "")
     .replace(/^\[ [!.] \] /, "")
-    // pi titles itself "π - <session> - <folder>"; the icon already says it's pi.
-    .replace(/^(?:π|pi)\s+-\s+/u, "")
+    // pi titles itself "π - <session> - <folder>" (or "π - <folder>"): the icon says
+    // it's pi and the space says which worktree, so only the session name is kept.
+    .replace(/^(?:π|pi)\s+-\s+(.*)$/u, (_m, rest) => {
+      const cut = rest.lastIndexOf(" - ");
+      return cut === -1 ? "" : rest.slice(0, cut);
+    })
     .trim();
 
 function lead(tab, all) {

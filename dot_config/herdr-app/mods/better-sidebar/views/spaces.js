@@ -819,16 +819,22 @@ export class Spaces {
   // The right end of a name row: the branch unless it's the usual one or repeats the
   // name, and on the selected space how far it is from its remote.
   // The branch, quietly beside the name. main, master and the space's own name go without saying.
-  branchName(g, name, t) {
-    const branch = g?.branch === "(detached)" ? "detached" : (g?.branch ?? "detached");
-    const shown = g && !USUAL_BRANCHES.has(branch) && branch !== name;
+  // Local: the branch is not drawn (spaces are worktrees, so the name says it); this is
+  // only the spacer that pushes the git tail right.
+  branchName(_g, _name, _t) {
+    return div().flex_1().min_w(0);
+  }
+
+  // Local: the space's place in Herdr's order, the n in ctrl-g ctrl-n (space.select n).
+  spaceNumber(w, t) {
+    const n = spaces().findIndex((s) => s.id === w.id) + 1;
     return div()
-      .flex_1()
-      .min_w(0)
-      .truncate()
+      .flex_none()
+      .w(10)
+      .text_right()
       .text_size(TEXT.caption)
-      .text_color(t.dim)
-      .when(shown, (el) => el.tooltip(branch).child(branch));
+      .text_color(w.active ? t.muted : t.dim)
+      .child(n >= 1 && n <= 9 ? String(n) : "");
   }
 
   // At the right: the checkout's pull request, and ahead/behind on the selected space.
@@ -1043,7 +1049,8 @@ export class Spaces {
           .child(w.name),
       )
       .child(this.branchName(g, w.name, t))
-      .child(this.gitTail(g, w.active, t, w));
+      .child(this.gitTail(g, w.active, t, w))
+      .child(this.spaceNumber(w, t));
   }
 
   avatar(w, t) {
