@@ -6,28 +6,28 @@ dev-jasyang-sim = "fw-work"
 [profiles.default.models]
 provider = "openai-codex"
 default = "gpt-6.2-sol"
-top = "openai-codex/gpt-6.2-sol"
-mid = "openai-codex/gpt-6.1-terra"
-low = "openai-codex/gpt-6.2-luna"
+top = "openai-codex/gpt-6.2-astra"
+mid = "openai-codex/gpt-6.2-sol"
+low = "openai-codex/gpt-6.1-terra"
 enabled = [
   "openai-codex/gpt-6.2-sol",
+  "openai-codex/gpt-6.2-astra",
   "openai-codex/gpt-6.1-terra",
-  "openai-codex/gpt-6.2-luna",
 ]
 
 [profiles.fw-work.models]
 provider = "gpulab"
 default = "claude-opus-5-5"
 top = "gpulab/claude-opus-5-5"
-mid = "gpulab/gpt-6.1-sol-claude-compatible[1m]"
-low = "gpulab/gpt-6.2-luna-claude-compatible[1m]"
+mid = "gpulab/gpt-6.2-sol-claude-compatible[1m]"
+low = "gpulab/gpt-6.1-terra-claude-compatible[1m]"
 scout = "gpulab/Qwen3.8-Flash-Next-claude-compatible"
 enabled = [
   "gpulab/claude-opus-5-5",
   "gpulab/gpt-6-astra-claude-compatible[1m]",
-  "gpulab/gpt-6.1-sol-claude-compatible[1m]",
+  "gpulab/gpt-6.2-sol-claude-compatible[1m]",
   "gpulab/gpt-6-sol-claude-compatible[1m]",
-  "gpulab/gpt-6.2-luna-claude-compatible[1m]",
+  "gpulab/gpt-6.1-terra-claude-compatible[1m]",
   "gpulab/Qwen3.8-27B-claude-compatible",
   "gpulab/Kimi-K3-lab-claude-compatible[1m]",
   "gpulab/glm-5.3-flash-claude-compatible",

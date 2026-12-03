@@ -62,23 +62,23 @@ jq -e '.defaultProvider == "gpulab" and
   (.enabledModels | length) == 9 and
   .subagents.agentOverrides.oracle.model == "gpulab/claude-opus-5-5" and
   .subagents.agentOverrides.advisor.model == "gpulab/claude-opus-5-5" and
-  .subagents.agentOverrides.worker.model == "gpulab/gpt-6.1-sol-claude-compatible[1m]" and
-  .subagents.agentOverrides.researcher.model == "gpulab/gpt-6.1-sol-claude-compatible[1m]" and
-  .subagents.agentOverrides.reviewer.model == "gpulab/gpt-6.1-sol-claude-compatible[1m]" and
+  .subagents.agentOverrides.worker.model == "gpulab/gpt-6.2-sol-claude-compatible[1m]" and
+  .subagents.agentOverrides.researcher.model == "gpulab/gpt-6.2-sol-claude-compatible[1m]" and
+  .subagents.agentOverrides.reviewer.model == "gpulab/gpt-6.2-sol-claude-compatible[1m]" and
   .subagents.agentOverrides.scout.model == "gpulab/Qwen3.8-Flash-Next-claude-compatible" and
-  .subagents.agentOverrides.delegate.model == "gpulab/gpt-6.2-luna-claude-compatible[1m]"' \
+  .subagents.agentOverrides.delegate.model == "gpulab/gpt-6.1-terra-claude-compatible[1m]"' \
   <<<"$fw_settings" >/dev/null
 jq -e '.defaultProvider == "openai-codex" and
   .defaultModel == "gpt-6.2-sol" and
   .enabledModels[0] == "openai-codex/gpt-6.2-sol" and
   (.enabledModels | index("openai-codex/gpt-6-astra")) == null and
-  .subagents.agentOverrides.oracle.model == "openai-codex/gpt-6.2-sol" and
-  .subagents.agentOverrides.advisor.model == "openai-codex/gpt-6.2-sol" and
-  .subagents.agentOverrides.worker.model == "openai-codex/gpt-6.1-terra" and
-  .subagents.agentOverrides.researcher.model == "openai-codex/gpt-6.1-terra" and
-  .subagents.agentOverrides.reviewer.model == "openai-codex/gpt-6.1-terra" and
-  .subagents.agentOverrides.scout.model == "openai-codex/gpt-6.2-luna" and
-  .subagents.agentOverrides.delegate.model == "openai-codex/gpt-6.2-luna"' \
+  .subagents.agentOverrides.oracle.model == "openai-codex/gpt-6.2-astra" and
+  .subagents.agentOverrides.advisor.model == "openai-codex/gpt-6.2-astra" and
+  .subagents.agentOverrides.worker.model == "openai-codex/gpt-6.2-sol" and
+  .subagents.agentOverrides.researcher.model == "openai-codex/gpt-6.2-sol" and
+  .subagents.agentOverrides.reviewer.model == "openai-codex/gpt-6.2-sol" and
+  .subagents.agentOverrides.scout.model == "openai-codex/gpt-6.1-terra" and
+  .subagents.agentOverrides.delegate.model == "openai-codex/gpt-6.1-terra"' \
   <<<"$generic_settings" >/dev/null
 jq -e '.subagents.defaultExtensions == null and
   .subagents.defaultSubagentOnlyExtensions == ["/u/jasyang/.config/everpure-foundry/pi-extension", $rtk]' \
@@ -122,13 +122,13 @@ jq -e '(.packages | index("npm:pi-chatgpt-limit")) == null' \
   <<<"$fw_settings" >/dev/null
 jq -e '(.packages | index("npm:pi-chatgpt-limit")) != null' \
   <<<"$generic_settings" >/dev/null
-jq -e '.model == "gpulab/gpt-6.2-luna-claude-compatible[1m]"' \
+jq -e '.model == "gpulab/gpt-6.1-terra-claude-compatible[1m]"' \
   <<<"$fw_rename_config" >/dev/null
-jq -e '.model == "openai-codex/gpt-6.2-luna"' \
+jq -e '.model == "openai-codex/gpt-6.1-terra"' \
   <<<"$generic_rename_config" >/dev/null
-jq -e '.model == "gpulab/gpt-6.2-luna-claude-compatible[1m]"' \
+jq -e '.model == "gpulab/gpt-6.1-terra-claude-compatible[1m]"' \
   <<<"$fw_btw_config" >/dev/null
-jq -e '.model == "openai-codex/gpt-6.2-luna"' \
+jq -e '.model == "openai-codex/gpt-6.1-terra"' \
   <<<"$generic_btw_config" >/dev/null
 
 assert_contains "$windows_ignore" '.pi/agent/skills/firmware-tlogs-search'
