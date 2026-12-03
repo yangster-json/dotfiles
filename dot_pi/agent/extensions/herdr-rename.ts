@@ -20,8 +20,6 @@ const configPath = () => join(getAgentDir(), "config", "pi-herdr-rename.json");
 type RenameConfig = { model?: string; maxWords: number; maxChars: number };
 type HerdrTab = { label?: unknown; pane_count?: unknown; tab_id?: unknown };
 
-class RenameModelError extends Error {}
-
 function positiveInteger(value: unknown, fallback: number): number {
   return typeof value === "number" && Number.isInteger(value) && value > 0 ? value : fallback;
 }
@@ -128,25 +126,35 @@ async function generateTitle(text: string, ctx: ExtensionContext, signal: AbortS
       systemPrompt: `Return only a short chat title for the current conversation topic, prioritizing the most recent user intent: lowercase, at most ${maxWords} words, and at most ${maxChars} characters.`,
       messages: [{ role: "user", content: text.slice(0, MAX_CONTEXT_CHARS), timestamp: Date.now() }],
     },
-    { signal, maxRetries: 0, maxTokens: 64 },
+    { signal, maxRetries: 0, maxTokens: 256 },
   );
   if (response.stopReason === "error") {
-    throw new RenameModelError(response.errorMessage || "Rename model failed.");
+    throw new Error(response.errorMessage || "Rename model failed.");
   }
-  if (response.stopReason !== "stop") throw new Error("Rename model did not return a complete title.");
 
-  const title = response.content
+  const raw = response.content
     .filter((part) => part.type === "text")
     .map((part) => part.text)
-    .join(" ")
-    .trim()
-    .toLowerCase()
-    .replace(/\s+/g, " ");
-  if (!title || title.length > maxChars || title.split(" ").length > maxWords) {
-    throw new Error("Rename model returned an invalid title.");
-  }
+    .join(" ");
+  const title = cleanTitle(raw, maxWords, maxChars);
+  if (!title) throw new Error(`Rename model returned no usable title (stop: ${response.stopReason}).`);
 
   return title;
+}
+
+function cleanTitle(raw: string, maxWords: number, maxChars: number): string {
+  const words = (raw.split("\n").find((line) => line.trim()) ?? "")
+    .toLowerCase()
+    .replace(/^\s*(chat\s+)?title\s*[:\-]\s*/, "")
+    .replace(/["'`*_#<>\[\]]/g, "")
+    .replace(/[.,;:!?\-\s]+$/, "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, maxWords);
+
+  while (words.length > 1 && words.join(" ").length > maxChars) words.pop();
+  return words.join(" ").slice(0, maxChars).trim();
 }
 
 function tabLabel(tab: HerdrTab | undefined): string | undefined {
@@ -246,7 +254,9 @@ export default function herdrRenameExtension(pi: ExtensionAPI): void {
       await applyHerdr(title, request, controller);
       return title;
     } catch (error) {
-      if (isCurrent(request, controller) && (manual || error instanceof RenameModelError)) {
+      if (isCurrent(request, controller)) {
+        // Let the next message try again instead of leaving the session unnamed for good.
+        if (!manual && !pi.getSessionName()) automaticStarted = false;
         ctx.ui.notify(error instanceof Error ? error.message : "Rename failed.", "warning");
       }
       return undefined;
@@ -269,13 +279,22 @@ export default function herdrRenameExtension(pi: ExtensionAPI): void {
     sequence++;
     managedTabLabel = undefined;
     latestUserText = latestSessionUserText(ctx);
-    if (!(await configured()).model) {
+    const hasModel = Boolean((await configured()).model);
+    if (!hasModel) {
       ctx.ui.notify("Run /rename-model to configure chat title generation.", "warning");
     }
 
     const title = pi.getSessionName();
-    automaticStarted = Boolean(title || latestUserText);
-    if (!title) return;
+    automaticStarted = Boolean(title);
+    if (!title) {
+      // Resumed session that never got a name: name it now from its history.
+      const context = recentConversation(ctx, latestUserText);
+      if (context && hasModel) {
+        automaticStarted = true;
+        void rename(context, ctx, false);
+      }
+      return;
+    }
 
     const tabId = process.env.HERDR_TAB_ID;
     if (tabId && tabWasManuallyNamed(tabLabel(await getTab(tabId)))) return;
