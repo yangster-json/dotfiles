@@ -59,7 +59,7 @@ windows_ignore=$(render generic-host windows "$ignore")
 jq -e '.defaultProvider == "gpulab" and
   .defaultModel == "claude-opus-5-5" and
   .enabledModels[0] == "gpulab/claude-opus-5-5" and
-  (.enabledModels | length) == 9 and
+  (.enabledModels | length) == 10 and
   .subagents.agentOverrides.oracle.model == "gpulab/claude-opus-5-5" and
   .subagents.agentOverrides.advisor.model == "gpulab/claude-opus-5-5" and
   .subagents.agentOverrides.worker.model == "gpulab/gpt-6.2-sol-claude-compatible[1m]" and
