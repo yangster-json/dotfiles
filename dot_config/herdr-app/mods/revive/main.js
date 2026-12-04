@@ -7,12 +7,11 @@
 // work while this dialog, and the app, are closed.
 
 import { View, div, image, svg } from "gpui-kit";
-import { v_flex, h_flex } from "gpui-base";
+import { v_flex, h_flex, Scrollbar } from "gpui-base";
 import { exec, run, theme, focused, appHome, home, props, closeOverlay, notify, shared, setShared } from "herdr";
 import * as herdr from "herdr";
 import { AGENTS, canFork, canRestore, command, shortId, ago, unresumable, needsCommand, cameBack } from "./lib/core.js";
 import { updater, VERSION, PROMPT, RELEASES } from "./lib/update.js";
-import { loadSettings, duration } from "./settings.js";
 
 /**
  * Whether `herdr-app check` is loading the dialog: `init()` runs for real
@@ -51,8 +50,6 @@ const MONO = "JetBrains Mono";
 const REFRESH_MS = 4000;
 // The dialog grows with its content up to this share of the window; past it, the sessions scroll.
 const MAX_SHARE = 0.85;
-// Preferences a person may change in the installed mod.json under `settings`.
-const DEFAULT_SETTINGS = { dialog: { refresh: "4s", maxHeight: MAX_SHARE }, updates: { check: true } };
 // Room kept for the header and the footer; a note takes NOTE_H more, the
 // new-release strip UPDATE_H, the came-back strip CAME_BACK_H.
 const CHROME_H = 150;
@@ -67,12 +64,14 @@ const CAME_BACK_SEEN = "revive.cameBack";
  * window, or null when the window's size isn't known. A dialog sized by its
  * content can't shrink a part of itself, so the part gets a height of its own.
  */
-function listMaxH(extra, share = MAX_SHARE) {
+function listMaxH(extra) {
   let height = null;
   try { height = window.viewport_size()?.height; } catch { /* no window yet */ }
   if (!Number.isFinite(height) || height <= 0) return null;
-  if (!Number.isFinite(share) || share <= 0 || share > 1) share = MAX_SHARE;
-  return Math.max(160, Math.floor(height * share) - CHROME_H - extra);
+  // viewport_size is in window px; layout lengths are scaled by the app's zoom.
+  let zoom = 1;
+  try { zoom = Number(herdr.settings()?.zoom) || 1; } catch { /* older app */ }
+  return Math.max(160, Math.floor((height / zoom) * MAX_SHARE) - CHROME_H - extra);
 }
 
 /** A folder the way a shell prompt shows it: the home folder as `~`. */
@@ -94,6 +93,7 @@ const STATE = {
 const NEEDS_YOU = new Set(["lost", "interrupted", "failed"]);
 // Claude Code and pi write a session down only once it has a message; until then a resume finds nothing.
 const NO_MESSAGE = "This session has no message yet, so there is nothing to fork. Send it one first.";
+const NOT_RECORDED = "Not recorded when it started (before Revive was installed, or with its hooks off)";
 const NO_MESSAGE_UNRECORDED = "This session has no message yet, so there is nothing to fork or remember. Send it one first.";
 
 async function engine(args) {
@@ -192,23 +192,12 @@ export default class Revive extends View {
     this.handle.focus();
     // An overlay may not take focus while it is still opening; ask again once it is up.
     cx.timer.after(120, () => this.handle.focus());
-    this.settings = DEFAULT_SETTINGS;
-    const wait = (ms) => new Promise((done) => cx.timer.after(ms, () => done()));
-    this.update = updater({ shared, setShared, fetch, wait });
+    this.update = updater({ shared, setShared, fetch, wait: (ms) => new Promise((done) => cx.timer.after(ms, () => done())) });
     // Under `herdr-app check`: draw, but run nothing (no engine, no refresh, no GitHub).
     if (checking()) { this.loading = false; return; }
     this.load(cx, { setup: true });
-    // The refresh and the update check follow mod.json's settings, so they start once those are read.
-    cx.spawn(async (cx) => {
-      const { settings, problems } = await loadSettings("revive", DEFAULT_SETTINGS);
-      this.settings = settings;
-      for (const problem of problems) console.warn(`revive mod.json settings: ${problem}`);
-      cx.timer.every(duration(settings.dialog.refresh, REFRESH_MS), (cx) => this.load(cx));
-      this.update = updater({ shared, setShared, fetch, wait, check: settings.updates.check });
-      cx.notify();
-      await this.update.check();
-      cx.notify();
-    });
+    cx.timer.every(REFRESH_MS, (cx) => this.load(cx));
+    cx.spawn(async (cx) => { await this.update.check(); cx.notify(); });
     cx.spawn(async (cx) => { await this.loadPrograms(); cx.notify(); });
   }
 
@@ -454,14 +443,14 @@ export default class Revive extends View {
     // Resume by hand that the engine would refuse: why, and what to run instead.
     const stuck = NEEDS_YOU.has(state) ? unresumable(rec) : null;
     const byHand = stuck?.needs ? needsCommand(rec, { dialect: onWindows() ? "pwsh" : "posix" }) : null;
-    // Started before Revive was installed, and a Claude Code session (the
-    // engine says): Remember records it. No message yet: nothing to remember.
+    // Not recorded when it started, and a session the engine can find for
+    // sure (Claude Code, Codex): Remember records it. No message yet: nothing to remember.
     const remembers = Boolean(entry.unrecorded) && entry.rememberable != null;
     const rememberable = remembers && entry.rememberable && entry.forkable !== false;
     const notes = [
-      remembers ? "Started before Revive was installed: it can be forked, but won't come back by itself until you remember it."
-        : entry.unrecorded ? (forks ? "Started before Revive was installed: it can be forked, but won't come back by itself."
-          : "Started before Revive was installed: it won't come back by itself.") : null,
+      remembers ? `${NOT_RECORDED}: it can be forked, but won't come back by itself until you remember it.`
+        : entry.unrecorded ? (forks ? `${NOT_RECORDED}: it can be forked, but won't come back by itself.`
+          : `${NOT_RECORDED}: it won't come back by itself.`) : null,
       running && !forks ? `${agent?.name ?? rec.agent} can't fork a session.` : null,
       forks && empty ? blocked ?? (remembers ? NO_MESSAGE_UNRECORDED : NO_MESSAGE) : null,
       remembers && !entry.rememberable && entry.forkable !== false ? `Revive can't remember it: ${entry.rememberWhy}.` : null,
@@ -511,7 +500,9 @@ export default class Revive extends View {
       ? "Revive has no record of this session, so it can't be forked or brought back. Codex records it at its first message, and not at all while its shared background server runs it (daemon_auto_start)."
       : entry.live === "copilot"
         ? "Revive has no record of this session, so it can't be brought back. Copilot CLI records it at its first message."
-        : "Revive has no record of this session, so it can't be forked or brought back. It is recorded when it starts once Revive is installed.";
+        : entry.live === "agy"
+          ? "Revive has no record of this session, so it can't be brought back. Antigravity CLI records it at its first message."
+          : "Revive has no record of this session, so it can't be forked or brought back. It is recorded when it starts once Revive is installed.";
     return v_flex().gap(12).p(16).rounded(12).bg(t.raised).border_1().border_color(t.border)
       .child(h_flex().gap(12).items_start()
         .child(this.agentTile(t, entry.live, 38))
@@ -617,7 +608,7 @@ export default class Revive extends View {
     const nothing = !this.loading && !others.length && !mine?.rec && !AGENTS[mine?.live] && !this.focus?.includes("/");
     const latest = this.update?.available() ?? null;
     const back = cameBack(this.entries, { seen: shared(CAME_BACK_SEEN) });
-    const listH = listMaxH((this.note ? NOTE_H : 0) + (latest ? UPDATE_H : 0) + (back.list.length ? CAME_BACK_H : 0), this.settings.dialog.maxHeight);
+    const listH = listMaxH((this.note ? NOTE_H : 0) + (latest ? UPDATE_H : 0) + (back.list.length ? CAME_BACK_H : 0));
     // When an omp row shows Continue, the other rows keep its room, so the states line up.
     const continueCol = [...needs, ...rest].some((e) => !e.unrecorded && canRestore(e.rec.agent));
     return v_flex().id("revive").track_focus(this.handle).on_key_down((e, cx) => this.key(e, cx))
@@ -626,7 +617,9 @@ export default class Revive extends View {
       .when(back.list.length > 0, (el) => el.child(this.cameBackStrip(t, back)))
       .when(Boolean(latest), (el) => el.child(this.updateStrip(t, latest)))
       .child(div().flex_none().h(1).bg(t.border))
-      .child(div().id("revive-scroll").when(listH !== null, (el) => el.max_h(listH)).overflow_y_scrollbar()
+      // overflow_y_scrollbar() wraps the area, so its max_h never bounded the part that scrolls:
+      // the area itself scrolls, with a Scrollbar laid over it that drives it by id.
+      .child(div().relative().min_h(0).flex_shrink(1).child(v_flex().id("revive-scroll").when(listH !== null, (el) => el.max_h(listH)).min_h(0).overflow_y_scroll()
         .when(nothing, (el) => el.child(this.emptyState(t)))
         .when(!nothing, (el) => el.child(v_flex().px(20).pt(2).pb(14)
           .child(section(t, "FOCUSED TERMINAL"))
@@ -635,6 +628,7 @@ export default class Revive extends View {
             .child(v_flex().gap(4).children(needs.map((e, i) => this.row(t, e, `n${i}`, continueCol)))))
           .when(rest.length > 0, (b) => b.child(section(t, "OTHER SESSIONS"))
             .child(v_flex().gap(2).children(rest.map((e, i) => this.row(t, e, `r${i}`, continueCol))))))))
+        .child(Scrollbar.vertical("revive-scroll").absolute().inset_0()))
       .when(Boolean(this.note), (el) => el.child(div().flex_none().mx(20).mb(12).px(10).py(8).rounded(8).text_size(11.5)
         .bg(alpha(this.note.level === "error" ? t.ansi1 : t.foreground, "14"))
         .text_color(this.note.level === "error" ? t.ansi1 : t.muted).child(this.note.text)))
