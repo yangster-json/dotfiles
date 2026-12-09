@@ -10,7 +10,7 @@ tests
 .config/herdr-app/mods/*/herdr.d.ts
 .config/herdr-app/mods/*/jsconfig.json
 
-{{ $fwOnlySkills := list "fw-hw-test" "triage-jira" "triage-local-logs" "firmware-tlogs-search" "web-browse" -}}
+{{ $fwOnlySkills := list "fw-hw-test" "triage-jira" "triage-local-logs" "firmware-tlogs-search" "web-browse" "claude-mcp" -}}
 {{- $isFwWork := eq (index .hostProfiles .chezmoi.hostname | default "default") "fw-work" -}}
 
 {{ if eq .chezmoi.os "windows" -}}
