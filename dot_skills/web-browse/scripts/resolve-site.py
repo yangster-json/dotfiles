@@ -10,6 +10,7 @@ RULES = (
     (r"(^|\.)mfg\.purestorage\.com$", "pure-mfg-navigation.md"),
     (r"(^|\.)jira\.purestorage\.com$", "atlassian.md"),
     (r"(^|\.)wiki\.purestorage\.com$", "atlassian.md"),
+    (r"(^|\.)drives\.app\.purestorage\.com$", "drives-app.md"),
 )
 FALLBACK = "generic.md"
 
