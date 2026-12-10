@@ -59,14 +59,14 @@ windows_ignore=$(render generic-host windows "$ignore")
 jq -e '.defaultProvider == "gpulab" and
   .defaultModel == "claude-opus-5-5" and
   .enabledModels[0] == "gpulab/claude-opus-5-5" and
-  (.enabledModels | length) == 10 and
+  (.enabledModels | length) == 12 and
   .subagents.agentOverrides.oracle.model == "gpulab/claude-opus-5-5" and
   .subagents.agentOverrides.advisor.model == "gpulab/claude-opus-5-5" and
-  .subagents.agentOverrides.worker.model == "gpulab/gpt-6.2-sol-claude-compatible[1m]" and
-  .subagents.agentOverrides.researcher.model == "gpulab/gpt-6.2-sol-claude-compatible[1m]" and
-  .subagents.agentOverrides.reviewer.model == "gpulab/gpt-6.2-sol-claude-compatible[1m]" and
-  .subagents.agentOverrides.scout.model == "gpulab/Qwen3.8-Flash-Next-claude-compatible" and
-  .subagents.agentOverrides.delegate.model == "gpulab/gpt-6.1-terra-claude-compatible[1m]"' \
+  .subagents.agentOverrides.worker.model == "gpulab/gpt-6.2-sol[1m]" and
+  .subagents.agentOverrides.researcher.model == "gpulab/gpt-6.2-sol[1m]" and
+  .subagents.agentOverrides.reviewer.model == "gpulab/gpt-6.2-sol[1m]" and
+  .subagents.agentOverrides.scout.model == "gpulab/Qwen3.8-Flash-Next" and
+  .subagents.agentOverrides.delegate.model == "gpulab/gpt-6.1-terra[1m]"' \
   <<<"$fw_settings" >/dev/null
 jq -e '.defaultProvider == "openai-codex" and
   .defaultModel == "gpt-6.2-sol" and
@@ -122,11 +122,11 @@ jq -e '(.packages | index("npm:pi-chatgpt-limit")) == null' \
   <<<"$fw_settings" >/dev/null
 jq -e '(.packages | index("npm:pi-chatgpt-limit")) != null' \
   <<<"$generic_settings" >/dev/null
-jq -e '.model == "gpulab/gpt-6.1-terra-claude-compatible[1m]"' \
+jq -e '.model == "gpulab/gpt-6.1-terra[1m]"' \
   <<<"$fw_rename_config" >/dev/null
 jq -e '.model == "openai-codex/gpt-6.1-terra"' \
   <<<"$generic_rename_config" >/dev/null
-jq -e '.model == "gpulab/gpt-6.1-terra-claude-compatible[1m]"' \
+jq -e '.model == "gpulab/gpt-6.1-terra[1m]"' \
   <<<"$fw_btw_config" >/dev/null
 jq -e '.model == "openai-codex/gpt-6.1-terra"' \
   <<<"$generic_btw_config" >/dev/null

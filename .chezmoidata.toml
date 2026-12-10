@@ -19,18 +19,20 @@ enabled = [
 provider = "gpulab"
 default = "claude-opus-5-5"
 top = "gpulab/claude-opus-5-5"
-mid = "gpulab/gpt-6.2-sol-claude-compatible[1m]"
-low = "gpulab/gpt-6.1-terra-claude-compatible[1m]"
-scout = "gpulab/Qwen3.8-Flash-Next-claude-compatible"
+mid = "gpulab/gpt-6.2-sol[1m]"
+low = "gpulab/gpt-6.1-terra[1m]"
+scout = "gpulab/Qwen3.8-Flash-Next"
 enabled = [
   "gpulab/claude-opus-5-5",
-  "gpulab/glm-5.3-flash-claude-compatible",
-  "gpulab/Qwen3.8-Flash-Next-claude-compatible",
   "gpulab/claude-fable-5-2",
-  "gpulab/gpt-6.1-terra-claude-compatible[1m]",
-  "gpulab/gpt-6.2-sol-claude-compatible[1m]",
-  "gpulab/gpt-6.2-astra-claude-compatible[1m]",
-  "gpulab/Kimi-K3.1-lab-claude-compatible[1m]",
   "gpulab/claude-sonnet-5-5",
   "gpulab/claude-haiku-5-5",
+  "gpulab/gpt-6-luna[1m]",
+  "gpulab/gpt-6.1-terra[1m]",
+  "gpulab/gpt-6.2-sol[1m]",
+  "gpulab/gpt-6.2-astra[1m]",
+  "gpulab/amazon-ergo-1.0[1m]",
+  "gpulab/Kimi-K3.1-lab[1m]",
+  "gpulab/Qwen3.8-Flash-Next",
+  "gpulab/glm-5.3-flash",
 ]
