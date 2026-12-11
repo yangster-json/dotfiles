@@ -5,5 +5,8 @@ return {
     "nvim-treesitter/nvim-treesitter",
     "nvim-tree/nvim-web-devicons",
   },
-  opts = {},
+  opts = {
+    -- 'hide' conceals the closing fence, which hides snacks images
+    code = { border = "thin" },
+  },
 }
